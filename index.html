@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <style>
+    .dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+
+      position: absolute;
+      z-index: 0;
+      animation: icon 0.1s ease-in;
+    }
+    .butt1 .butt2 .butt3 {
+      padding: 5px;
+      color: black;
+      border: 0.5px solid black;
+      cursor: pointer;
+    }
+  </style>
+  <body>
+    <div class="buttonbox">
+      <button class="butt1">Reset</button>
+      <button class="butt2">undo</button>
+      <button class="butt3">Redo</button>
+    </div>
+    <div class="cricle"></div>
+  </body>
+  <script>
+    let reset = document.querySelector(".butt1");
+    let undo = document.querySelector(".butt2");
+    let redo = document.querySelector(".butt3");
+
+    let createCircle = [];
+    let redoCircle = [];
+
+    document.addEventListener("click", function (e) {
+      if (e.target.tagName === "BUTTON") return;
+
+      let Obj = {
+        x: e.clientX,
+        y: e.clientY,
+        element: createDot(e.clientX, e.clientY),
+      };
+      createCircle.push(Obj);
+    
+      redoCircle = [];
+      checkButtons();
+    });
+
+    function  createDot(x, y) {
+      let dot = document.createElement("div");
+      dot.className = "dot";
+      dot.style.left = x - 10 + "px";
+      dot.style.top = y - 10 + "px";
+      dot.style.backgroundColor = color();
+      document.body.appendChild(dot);
+      return dot;
+    }
+
+    function color() {
+      let colorcode = "0123456789ABCDEF";
+      let color = "#";
+      for (let i = 0; i < 6; i++) {
+        color += colorcode[Math.floor(Math.random() * 16)];
+      }
+      return color;
+    }
+
+    reset.addEventListener("click", function () {
+      createCircle.forEach((Obj) => Obj.element.remove());
+      createCircle = [];
+      redoCircle = [];
+      checkButtons();
+    });
+
+    undo.addEventListener("click", function () {
+      if (createCircle.length > 0) {
+        let lastDot = createCircle.pop();
+        lastDot.element.remove();
+        redoCircle.push(lastDot);
+        checkButtons();
+      }
+    });
+
+    redo.addEventListener("click", function () {
+      if (redoCircle.length > 0) {
+        let Obj = redoCircle.pop();
+        Obj.element = createDot(Obj.x, Obj.y);
+        createCircle.push(Obj);
+        checkButtons();
+      }
+    });
+
+    function checkButtons() {
+      reset.disabled = createCircle.length === 0;
+      undo.disabled = createCircle.length === 0;
+      redo.disabled = redoCircle.length === 0;
+    }
+
+    checkButtons();
+  </script>
+</html>
